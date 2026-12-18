@@ -1,67 +1,48 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Panel de Gestión — Doble Sentido</title>
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="../assets/logo_solo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css"></head><body><div id="app"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="../config.js"></script>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Doble Sentido — Bienestar Íntimo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Catálogo de bienestar íntimo con envíos 100% discretos. Pedido final por WhatsApp.">
+<link rel="icon" href="assets/logo_solo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/style.css"></head><body><div id="app"></div><div id="layer"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
 <script>
 const sb=supabase.createClient(CFG.URL,CFG.KEY),$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const m=n=>'$'+(+n||0).toFixed(2),num=v=>parseFloat(String(v).replace(',','.'))||0,CATS=['Vibradores','Succionadores','Parejas','Lubricantes & Cuidado','BDSM Suave / Accesorios'];
-let S={products:[],orders:[],inv:[],con:[],set:{wa:'',tpl:'',pays:[]}},auth=false,tab='cat',modal=null,tt;
-function toast(t){clearTimeout(tt);let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;tt=setTimeout(()=>e.remove(),4500)}
-async function load(){const r=await Promise.all([sb.from('products').select('*').order('id'),sb.from('orders').select('*').order('id',{ascending:false}),sb.from('investors').select('*').order('id'),sb.from('contributors').select('*').order('id'),sb.from('settings').select('*')]);
- const bad=r.find(x=>x.error);if(bad){toast('No se pudo cargar: '+bad.error.message);return false}
- S.products=r[0].data;S.orders=r[1].data;S.inv=r[2].data;S.con=r[3].data;r[4].data.forEach(x=>S.set[x.key]=x.value);return true}
-async function run(p,ok){const {error}=await p;if(error){toast('Error: '+error.message);return false}if(await load()){admin();if(ok)toast(ok)}return true}
-async function enter(){const {data:{session}}=await sb.auth.getSession();if(!session)return false;const {data}=await sb.from('admins').select('user_id').maybeSingle();
- if(!data){await sb.auth.signOut();return 'noadmin'}auth=await load();return auth}
-async function login(){const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error){$('#pe').textContent='Correo o contraseña incorrectos.';return}
- const r=await enter();if(r===true)admin();else $('#pe').textContent='Esta cuenta no tiene permiso de administrador.'}
-const gp=o=>o.items.reduce((a,i)=>a+(i.price-i.cost)*i.q,0);
-const stats=()=>{const o=S.orders.filter(x=>x.status=='confirmada'),sales=o.reduce((a,x)=>a+ +x.total,0),gross=o.reduce((a,x)=>a+gp(x),0);
- const cm=S.con.map(c=>({...c,amt:o.filter(x=>x.ref==c.code.toUpperCase()).reduce((a,x)=>a+gp(x),0)*c.pct/100})),ctot=cm.reduce((a,c)=>a+c.amt,0);
- return{o,sales,gross,cm,ctot,net:gross-ctot,pend:S.orders.filter(x=>x.status=='pendiente').length,units:S.products.reduce((a,p)=>a+p.stock,0)}};
-function admin(){
- if(!auth){$('#app').innerHTML=`<div class="login"><div><img src="../assets/logo_completo.png" alt="Doble Sentido"><h1 style="font-size:32px">Panel de Gestión</h1><p style="color:var(--mu);font-size:13px;margin:4px 0 0">Acceso solo para administradores</p>
- <label class="l" style="text-align:left" for="em">Correo</label><input id="em" class="in" type="email" autocomplete="username"><label class="l" style="text-align:left" for="pw">Contraseña</label><input id="pw" class="in" type="password" autocomplete="current-password">
- <div class="err" id="pe" role="alert"></div><button class="btn" style="width:100%;margin-top:14px;padding:14px" data-a="login">Ingresar al panel</button><p style="font-size:13px;margin:18px 0 0"><a href="../" style="color:var(--tx)">Ir al catálogo principal</a></p></div></div>`;
-  $('#pw').onkeydown=e=>{if(e.key=='Enter')login()};return}
- const s=stats(),T=[['cat','Catálogo & Inventario'],['ord','Ventas & Pedidos'],['inv','Inversores & Comisiones'],['cfg','WhatsApp & Pagos']];
- $('#app').innerHTML=`<header class="ah"><div class="w"><div style="display:flex;gap:12px;align-items:center"><img src="../assets/logo_solo.png" alt=""><div><b class="sf" style="font-size:24px;letter-spacing:.1em">DOBLE SENTIDO</b><br><small style="color:#e9d5cc">Control de inventario, ventas y utilidades</small></div></div><div style="display:flex;gap:8px"><a class="btn sm ghost" href="../">Ver catálogo</a><button class="btn sm ghost" data-a="logout">Salir</button></div></div>
- <nav class="tabs">${T.map(t=>`<button class="tab ${tab==t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}${t[0]=='ord'&&s.pend?` (${s.pend})`:''}</button>`).join('')}</nav></header>
- <main class="w"><div class="kp"><div class="k"><span>Ventas completadas</span><b>${m(s.sales)}</b><small>${s.o.length} confirmadas • ${s.pend} pendientes</small></div><div class="k"><span>Utilidad neta (post-comisión)</span><b>${m(s.net)}</b><small>Margen bruto: ${m(s.gross)}</small></div><div class="k"><span>Comisiones contribuyentes</span><b>${m(s.ctot)}</b><small>${s.cm.length} contribuyentes</small></div><div class="k"><span>Unidades en inventario</span><b>${s.units} uds</b><small>${S.products.length} referencias</small></div></div>${tabs[tab](s)}</main>${modal&&typeof modal=='object'?modalH():''}`}
-const tabs={
-cat:()=>`<div class="sec"><div><h2>Administración de Catálogo e Inventario</h2><p>Los cambios se ven al instante en el catálogo de tus clientes.</p></div><button class="btn" data-a="edit" data-v="new">+ Nuevo Producto</button></div>
-<div class="tw"><table><tr><th>Producto</th><th>Categoría</th><th>Costo</th><th>Precio venta</th><th>Margen unit.</th><th>Stock</th><th>Acciones</th></tr>${S.products.map(p=>`<tr><td><b>${esc(p.name)}</b><small>${esc(p.tag)}</small></td><td>${esc(p.cat)}</td><td>${m(p.cost)}</td><td><b>${m(p.price)}</b></td><td class="up">+${m(p.price-p.cost)}</td><td><span class="st"><button data-a="stk" data-v="${p.id}" data-d="-1" aria-label="Restar">-</button><b class="${p.stock<=3?'dn':''}">${p.stock}</b><button data-a="stk" data-v="${p.id}" data-d="1" aria-label="Sumar">+</button></span></td><td><button class="ic" data-a="edit" data-v="${p.id}" aria-label="Editar">✎</button> <button class="ic r" data-a="del" data-v="${p.id}" aria-label="Eliminar">${modal==='d'+p.id?'¿?':'🗑'}</button></td></tr>`).join('')}</table></div>`,
-ord:()=>`<div class="sec"><div><h2>Ventas & Pedidos</h2><p>Confirma un pedido cuando recibas el pago: se descuenta el stock y cuenta para las utilidades.</p></div></div>
-<div class="tw"><table><tr><th>Pedido</th><th>Cliente</th><th>Detalle</th><th>Pago</th><th>Total</th><th>Estado</th><th></th></tr>${S.orders.length?S.orders.map(o=>`<tr><td><b>${esc(o.code)}</b><small>${new Date(o.created_at).toLocaleDateString('es')}</small></td><td>${esc(o.alias)}<small>${esc(o.city)}${o.ref?' • ref '+esc(o.ref):''}</small></td><td>${o.items.map(i=>`${i.q}× ${esc(i.name)}`).join('<br>')}</td><td>${esc(o.pay)}</td><td><b>${m(o.total)}</b></td><td><span class="pill ${o.status=='confirmada'?'c':o.status=='cancelada'?'x':''}">${o.status}</span></td><td>${o.status=='pendiente'?`<button class="btn sm" data-a="conf" data-v="${o.id}">Confirmar</button> <button class="btn sm ghost" data-a="canc" data-v="${o.id}">Cancelar</button>`:''}</td></tr>`).join(''):'<tr><td colspan="7" style="color:var(--mu)">Aún no hay pedidos. Aparecerán aquí cuando un cliente pulse "Completar Pedido por WhatsApp".</td></tr>'}</table></div>`,
-inv:s=>{const ip=S.inv.reduce((a,i)=>a+ +i.pct,0);return `<div class="sec"><div><h2>Inversores & Comisiones</h2><p>Comisión = % del margen bruto de las ventas confirmadas con su código. Inversores = % de la utilidad neta.</p></div></div>
-<h3 style="font-size:24px;margin:6px 0 10px">Contribuyentes</h3><div class="tw"><table><tr><th>Nombre</th><th>Código</th><th>% comisión</th><th>Comisión generada</th><th></th></tr>${s.cm.map(c=>`<tr><td><input class="tin" data-t="contributors" data-i="${c.id}" data-k="name" value="${esc(c.name)}"></td><td><input class="tin" data-t="contributors" data-i="${c.id}" data-k="code" value="${esc(c.code)}"></td><td><input class="tin" style="width:70px" data-t="contributors" data-i="${c.id}" data-k="pct" value="${c.pct}">%</td><td class="up">${m(c.amt)}</td><td><button class="ic r" data-a="rm" data-t="contributors" data-v="${c.id}" aria-label="Quitar">✕</button></td></tr>`).join('')}</table></div><button class="btn sm ghost" data-a="add" data-t="contributors" style="margin-bottom:26px">+ Contribuyente</button>
-<h3 style="font-size:24px;margin:6px 0 10px">Inversores — utilidad neta a repartir: ${m(s.net)}</h3><div class="tw"><table><tr><th>Nombre</th><th>% participación</th><th>Ganancia</th><th></th></tr>${S.inv.map(v=>`<tr><td><input class="tin" data-t="investors" data-i="${v.id}" data-k="name" value="${esc(v.name)}"></td><td><input class="tin" style="width:70px" data-t="investors" data-i="${v.id}" data-k="pct" value="${v.pct}">%</td><td class="up">${m(s.net*v.pct/100)}</td><td><button class="ic r" data-a="rm" data-t="investors" data-v="${v.id}" aria-label="Quitar">✕</button></td></tr>`).join('')}</table></div>
-<button class="btn sm ghost" data-a="add" data-t="investors">+ Inversor</button>${ip!==100?`<p class="err">Los porcentajes de inversores suman ${ip}%. Ajústalos para que sumen 100%.</p>`:''}`},
-cfg:()=>`<div class="sec"><div><h2>WhatsApp & Pagos</h2><p>Define a qué número llegan los pedidos y el texto que se envía.</p></div></div><div class="k" style="margin-bottom:28px">
-<label class="l" style="margin-top:0">Número de WhatsApp (con código de país, sin +)</label><input class="in" data-c="wa" value="${esc(S.set.wa)}" placeholder="584121234567">
-<label class="l">Mensaje del pedido <small style="font-weight:400">— variables: {pedido} {items} {total} {alias} {ciudad} {pago}</small></label><textarea class="in" rows="9" data-c="tpl">${esc(S.set.tpl)}</textarea>
-<label class="l">Métodos de pago (uno por línea)</label><textarea class="in" rows="5" data-c="pays">${esc((S.set.pays||[]).join('\n'))}</textarea>
-<p style="font-size:12.5px;color:var(--mu)">Los cambios se guardan al salir de cada campo.</p></div>`};
-function modalH(){const p=modal;return `<div class="mod"><div class="ov" data-a="mclose"></div><div style="position:relative;z-index:31" role="dialog" aria-label="Producto"><h3 style="font-size:28px;margin-bottom:8px">${p.id?'Editar producto':'Nuevo producto'}</h3>
-<label class="l" for="m1">Nombre</label><input id="m1" class="in" value="${esc(p.name)}"><label class="l" for="m2">Categoría</label><select id="m2" class="in">${CATS.map(c=>`<option ${c==p.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
-<label class="l" for="m3">Etiqueta (ej: Top ventas)</label><input id="m3" class="in" value="${esc(p.tag)}"><label class="l" for="m4">Descripción</label><textarea id="m4" class="in" rows="3">${esc(p.desc)}</textarea>
-<div class="two"><div><label class="l" for="m5">Costo ($)</label><input id="m5" class="in" value="${p.cost}"></div><div><label class="l" for="m6">Precio venta ($)</label><input id="m6" class="in" value="${p.price}"></div></div>
-<label class="l" for="m7">Stock</label><input id="m7" class="in" value="${p.stock}"><div style="display:flex;gap:10px;margin-top:20px"><button class="btn" data-a="msave">Guardar producto</button><button class="btn ghost" data-a="mclose">Cancelar</button></div></div></div>`}
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,id=+v;
- if(a=='login')login();else if(a=='logout'){await sb.auth.signOut();auth=false;admin()}else if(a=='tab'){tab=v;admin()}
- else if(a=='stk'){const p=S.products.find(x=>x.id==id);run(sb.from('products').update({stock:Math.max(0,p.stock+ +t.dataset.d)}).eq('id',id))}
- else if(a=='edit'){modal=v=='new'?{name:'',cat:CATS[0],tag:'',desc:'',cost:0,price:0,stock:0}:{...S.products.find(x=>x.id==id)};admin()}
- else if(a=='mclose'){modal=null;admin()}
- else if(a=='msave'){const g=i=>$('#m'+i).value;if(!g(1).trim())return toast('Escribe el nombre del producto.');const d={name:g(1).trim(),cat:g(2),tag:g(3).trim(),desc:g(4).trim(),cost:num(g(5)),price:num(g(6)),stock:Math.max(0,parseInt(g(7))||0)};
-  const pid=modal.id;modal=null;run(pid?sb.from('products').update(d).eq('id',pid):sb.from('products').insert(d),'Producto guardado')}
- else if(a=='del'){if(modal==='d'+id){modal=null;run(sb.from('products').delete().eq('id',id),'Producto eliminado')}else{modal='d'+id;admin()}}
- else if(a=='conf')run(sb.rpc('confirm_order',{p_id:id}),'Pedido confirmado y stock actualizado');
- else if(a=='canc')run(sb.from('orders').update({status:'cancelada'}).eq('id',id).eq('status','pendiente'));
- else if(a=='add')run(sb.from(t.dataset.t).insert(t.dataset.t=='investors'?{name:'Nuevo inversor',pct:0}:{name:'Nuevo contribuyente',code:'COD'+Date.now().toString().slice(-5),pct:10}));
- else if(a=='rm')run(sb.from(t.dataset.t).delete().eq('id',id))});
-document.addEventListener('change',e=>{const t=e.target;
- if(t.dataset.t){const k=t.dataset.k,val=k=='pct'?num(t.value):t.value.trim();run(sb.from(t.dataset.t).update({[k]:val}).eq('id',+t.dataset.i))}
- else if(t.dataset.c){const k=t.dataset.c,val=k=='pays'?t.value.split('\n').map(x=>x.trim()).filter(Boolean):t.value;run(sb.from('settings').upsert({key:k,value:val}),'Guardado')}});
-enter().then(r=>{if(r==='noadmin')toast('Esta cuenta no tiene permiso de administrador.');admin()});
+const m=n=>'$'+(+n||0).toFixed(2),CATS=['Vibradores','Succionadores','Parejas','Lubricantes & Cuidado','BDSM Suave / Accesorios'];
+let P=[],ST={wa:'',tpl:'',pays:[]},cart={},cat='Todos',q='',bag=false,pay='',F={alias:'',city:'',ref:''},err='',busy=false,tt;
+const avail=p=>p.stock-(cart[p.id]||0),items=()=>Object.keys(cart).map(i=>({p:P.find(x=>x.id==i),q:cart[i]})).filter(x=>x.p&&x.q>0),total=()=>items().reduce((a,x)=>a+x.p.price*x.q,0),count=()=>items().reduce((a,x)=>a+x.q,0);
+function toast(t){clearTimeout(tt);let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;tt=setTimeout(()=>e.remove(),4000)}
+async function load(){const [a,b]=await Promise.all([sb.from('products').select('*').order('id'),sb.from('settings').select('*')]);
+ if(a.error||b.error){$('#app').innerHTML='<p style="padding:40px;text-align:center">No pudimos cargar el catálogo. Revisa tu conexión e inténtalo de nuevo.</p>';return false}
+ P=a.data;b.data.forEach(r=>ST[r.key]=r.value);return true}
+function shop(){$('#app').innerHTML=`<div class="top">ENVÍOS 100% DISCRETOS • Empaque neutro sin logos externos • Atención personalizada</div>
+<div class="w"><div class="hdr"><a class="brand" href="./"><img src="assets/logo_solo.png" alt=""><span><b>DOBLE SENTIDO</b><small>— BIENESTAR ÍNTIMO —</small></span></a>
+<input id="q" class="search" type="search" placeholder="Buscar vibradores, succionadores, lubricantes..." aria-label="Buscar productos" value="${esc(q)}"><button class="btn" data-a="bag">🛍 Mi Bolsa <span class="cnt" id="cc">${count()}</span></button></div></div>
+<section class="hero"><div class="w"><span class="tag">✦ Colección Sensorial Exclusiva</span><h1>Explórate con Sensualidad</h1><p>Selecciona tus favoritos, elige tu método de pago preferido y coordina tu entrega confidencial directamente por WhatsApp.</p></div></section>
+<div class="w"><div class="chips" id="chips"></div><div class="grid" id="grid"></div></div>`;
+ $('#q').oninput=e=>{q=e.target.value;grid()};chips();grid();drawer()}
+function chips(){$('#chips').innerHTML=['Todos',...CATS].map(c=>`<button class="chip ${c==cat?'on':''}" data-a="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')+'<span style="margin-left:auto;color:var(--mu);font-size:13px;align-self:center" id="n"></span>'}
+function grid(){const l=P.filter(p=>(cat=='Todos'||p.cat==cat)&&(p.name+p.desc+p.cat).toLowerCase().includes(q.toLowerCase()));$('#n').textContent='Mostrando '+l.length+' productos';
+ $('#grid').innerHTML=l.length?l.map(p=>`<article class="card"><div class="img"><img src="assets/logo_solo.png" alt="">${p.tag?`<span class="b">${esc(p.tag)}</span>`:''}<span class="s ${p.stock<=4?'low':''}">${p.stock<=0?'Agotado':p.stock<=4?'¡Últimas '+p.stock+' uds!':'Disponible ('+p.stock+')'}</span></div>
+ <div class="bd"><span class="cat">${esc(p.cat)}</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="ft"><span class="pr">${m(p.price)}</span><button class="btn sm" data-a="add" data-v="${p.id}" ${avail(p)<=0?'disabled':''}>+ Agregar</button></div></div></article>`).join(''):'<p style="color:var(--mu)">No hay productos con esa búsqueda. Prueba otra palabra o categoría.</p>'}
+function drawer(){const L=$('#layer');if(!bag){L.innerHTML='';return}const it=items();
+ L.innerHTML=`<div class="ov" data-a="close"></div><aside class="dr" role="dialog" aria-label="Tu pedido"><div class="hh"><div><h3 style="font-size:26px">Tu Pedido Discreto</h3><small>Finaliza tu compra directo por WhatsApp</small></div><button style="background:none;color:#fff;border:0;font-size:22px" data-a="close" aria-label="Cerrar">✕</button></div>
+ <div class="bd">${it.length?it.map(x=>`<div class="it"><div><b>${esc(x.p.name)}</b><br><small style="color:var(--gd);font-weight:600">${m(x.p.price)} c/u</small><br><span class="qty"><button data-a="dec" data-v="${x.p.id}" aria-label="Quitar uno">-</button>${x.q}<button data-a="inc" data-v="${x.p.id}" aria-label="Agregar uno" ${x.q>=x.p.stock?'disabled':''}>+</button></span></div><span class="sf" style="font-size:20px">${m(x.p.price*x.q)}</span></div>`).join(''):'<p style="color:var(--mu)">Tu bolsa está vacía. Agrega productos para continuar.</p>'}
+ <h3 style="font-size:22px;margin-top:22px">Datos de Entrega y Pago</h3>
+ <label class="l" for="fa">Nombre o Alias (Discreto) *</label><input id="fa" class="in" maxlength="60" data-f="alias" placeholder="Ej: Camila R." value="${esc(F.alias)}">
+ <label class="l" for="fc">Ciudad / Zona de Entrega *</label><input id="fc" class="in" maxlength="100" data-f="city" placeholder="Ej: Caracas - Chacao / Envío MRW" value="${esc(F.city)}">
+ <label class="l" for="fr">Código de referido (opcional)</label><input id="fr" class="in" maxlength="30" data-f="ref" placeholder="Si alguien te recomendó" value="${esc(F.ref)}">
+ <label class="l">Selecciona Método de Pago *</label><div class="pays">${ST.pays.map(n=>`<button class="pay ${pay==n?'on':''}" data-a="pay" data-v="${esc(n)}">${esc(n)}${pay==n?' ✓':''}</button>`).join('')}</div>
+ ${err?`<div class="err" role="alert">${esc(err)}</div>`:''}</div>
+ <div class="fo"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><span style="color:var(--mu)">Total a pagar:</span><b class="sf" style="font-size:30px">${m(total())}</b></div>
+ <button class="btn wa" data-a="send" ${it.length&&!busy?'':'disabled'}>${busy?'Registrando…':'Completar Pedido por WhatsApp'}</button><div class="note">Al pulsar, se registrará tu orden y se abrirá WhatsApp con tu resumen listo para enviar.</div></div></aside>`}
+async function send(){err='';if(!F.alias.trim()||!F.city.trim())err='Completa tu nombre o alias y tu zona de entrega.';else if(!pay)err='Selecciona un método de pago.';if(err)return drawer();
+ busy=true;drawer();const it=items();
+ const {data,error}=await sb.rpc('create_order',{p_alias:F.alias,p_city:F.city,p_pay:pay,p_ref:F.ref,p_items:it.map(x=>({id:x.p.id,q:x.q}))});busy=false;
+ if(error){err=/stock/.test(error.message)?'Algún producto ya no tiene stock suficiente. Actualizamos el catálogo; revisa tu bolsa.':'No pudimos registrar el pedido. Inténtalo de nuevo.';if(/stock/.test(error.message)){await load();cart={};grid()}return drawer()}
+ const txt=ST.tpl.replace('{pedido}',data.code).replace('{items}',data.items.map(i=>`• ${i.q} x ${i.name} — ${m(i.price*i.q)}`).join('\n')).replace('{total}',m(data.total)).replace('{alias}',F.alias.trim()).replace('{ciudad}',F.city.trim()).replace('{pago}',pay)+(F.ref.trim()?'\nCódigo de referido: '+F.ref.trim().toUpperCase():''),
+ url='https://wa.me/'+String(ST.wa).replace(/\D/g,'')+'?text='+encodeURIComponent(txt);
+ cart={};pay='';F={alias:'',city:'',ref:''};bag=false;drawer();grid();$('#cc').textContent=0;if(!window.open(url,'_blank'))location.href=url;toast('Pedido '+data.code+' registrado. Termina el envío en WhatsApp.')}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,id=+v;
+ if(a=='cat'){cat=v;chips();grid()}else if(a=='add'){const p=P.find(x=>x.id==id);if(avail(p)>0){cart[id]=(cart[id]||0)+1;$('#cc').textContent=count();grid();toast(p.name+' agregado a tu bolsa')}}
+ else if(a=='bag'){bag=true;drawer()}else if(a=='close'){bag=false;drawer()}else if(a=='inc'||a=='dec'){cart[id]=Math.max(0,(cart[id]||0)+(a=='inc'?1:-1));$('#cc').textContent=count();drawer();grid()}
+ else if(a=='pay'){pay=v;drawer()}else if(a=='send')send()});
+document.addEventListener('input',e=>{if(e.target.dataset.f)F[e.target.dataset.f]=e.target.value});
+load().then(ok=>ok&&shop());
 </script></body></html>
