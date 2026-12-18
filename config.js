@@ -2,6 +2,6 @@
 // La "anon key" es pública por diseño: la seguridad la da la base de datos (RLS).
 // NUNCA pegues aquí la "service_role key".
 window.CFG = {
-  URL: "https://TU-PROYECTO.supabase.co",
-  KEY: "TU-ANON-KEY"
+  URL: https://hnxcwtehbyowaevydmby.supabase.co,
+  KEY: sb_publishable_1yUXpESM16eDFdiFmZRLew_7wdRsLMV
 };
