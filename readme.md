@@ -2,7 +2,7 @@
 
 ```
 index.html          Catálogo público (clientes)
-admin/index.html    Panel privado → tu-dominio.com/admin
+admin.html    Panel privado → tu-dominio.com/admin
 config.js           URL y anon key de Supabase
 schema.sql          Base de datos + reglas de seguridad (RLS)
 assets/             Logos y estilos
