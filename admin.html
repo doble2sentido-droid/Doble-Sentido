@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Panel de Gestión — Doble Sentido</title>
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="../assets/logo_solo.png">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="logo_solo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css"></head><body><div id="app"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="../config.js"></script>
+<link rel="stylesheet" href="style.css"></head><body><script>window.addEventListener("error",function(e){document.body.insertAdjacentHTML("afterbegin","<pre style=\"padding:16px;color:#b3261e;white-space:pre-wrap\">Error: "+e.message+"</pre>")})</script><div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
 <script>
 const sb=supabase.createClient(CFG.URL,CFG.KEY),$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const m=n=>'$'+(+n||0).toFixed(2),num=v=>parseFloat(String(v).replace(',','.'))||0,CATS=['Vibradores','Succionadores','Parejas','Lubricantes & Cuidado','BDSM Suave / Accesorios'];
@@ -21,12 +21,12 @@ const stats=()=>{const o=S.orders.filter(x=>x.status=='confirmada'),sales=o.redu
  const cm=S.con.map(c=>({...c,amt:o.filter(x=>x.ref==c.code.toUpperCase()).reduce((a,x)=>a+gp(x),0)*c.pct/100})),ctot=cm.reduce((a,c)=>a+c.amt,0);
  return{o,sales,gross,cm,ctot,net:gross-ctot,pend:S.orders.filter(x=>x.status=='pendiente').length,units:S.products.reduce((a,p)=>a+p.stock,0)}};
 function admin(){
- if(!auth){$('#app').innerHTML=`<div class="login"><div><img src="../assets/logo_completo.png" alt="Doble Sentido"><h1 style="font-size:32px">Panel de Gestión</h1><p style="color:var(--mu);font-size:13px;margin:4px 0 0">Acceso solo para administradores</p>
+ if(!auth){$('#app').innerHTML=`<div class="login"><div><img src="logo_completo.png" alt="Doble Sentido"><h1 style="font-size:32px">Panel de Gestión</h1><p style="color:var(--mu);font-size:13px;margin:4px 0 0">Acceso solo para administradores</p>
  <label class="l" style="text-align:left" for="em">Correo</label><input id="em" class="in" type="email" autocomplete="username"><label class="l" style="text-align:left" for="pw">Contraseña</label><input id="pw" class="in" type="password" autocomplete="current-password">
- <div class="err" id="pe" role="alert"></div><button class="btn" style="width:100%;margin-top:14px;padding:14px" data-a="login">Ingresar al panel</button><p style="font-size:13px;margin:18px 0 0"><a href="../" style="color:var(--tx)">Ir al catálogo principal</a></p></div></div>`;
+ <div class="err" id="pe" role="alert"></div><button class="btn" style="width:100%;margin-top:14px;padding:14px" data-a="login">Ingresar al panel</button><p style="font-size:13px;margin:18px 0 0"><a href="./" style="color:var(--tx)">Ir al catálogo principal</a></p></div></div>`;
   $('#pw').onkeydown=e=>{if(e.key=='Enter')login()};return}
  const s=stats(),T=[['cat','Catálogo & Inventario'],['ord','Ventas & Pedidos'],['inv','Inversores & Comisiones'],['cfg','WhatsApp & Pagos']];
- $('#app').innerHTML=`<header class="ah"><div class="w"><div style="display:flex;gap:12px;align-items:center"><img src="../assets/logo_solo.png" alt=""><div><b class="sf" style="font-size:24px;letter-spacing:.1em">DOBLE SENTIDO</b><br><small style="color:#e9d5cc">Control de inventario, ventas y utilidades</small></div></div><div style="display:flex;gap:8px"><a class="btn sm ghost" href="../">Ver catálogo</a><button class="btn sm ghost" data-a="logout">Salir</button></div></div>
+ $('#app').innerHTML=`<header class="ah"><div class="w"><div style="display:flex;gap:12px;align-items:center"><img src="logo_solo.png" alt=""><div><b class="sf" style="font-size:24px;letter-spacing:.1em">DOBLE SENTIDO</b><br><small style="color:#e9d5cc">Control de inventario, ventas y utilidades</small></div></div><div style="display:flex;gap:8px"><a class="btn sm ghost" href="./">Ver catálogo</a><button class="btn sm ghost" data-a="logout">Salir</button></div></div>
  <nav class="tabs">${T.map(t=>`<button class="tab ${tab==t[0]?'on':''}" data-a="tab" data-v="${t[0]}">${t[1]}${t[0]=='ord'&&s.pend?` (${s.pend})`:''}</button>`).join('')}</nav></header>
  <main class="w"><div class="kp"><div class="k"><span>Ventas completadas</span><b>${m(s.sales)}</b><small>${s.o.length} confirmadas • ${s.pend} pendientes</small></div><div class="k"><span>Utilidad neta (post-comisión)</span><b>${m(s.net)}</b><small>Margen bruto: ${m(s.gross)}</small></div><div class="k"><span>Comisiones contribuyentes</span><b>${m(s.ctot)}</b><small>${s.cm.length} contribuyentes</small></div><div class="k"><span>Unidades en inventario</span><b>${s.units} uds</b><small>${S.products.length} referencias</small></div></div>${tabs[tab](s)}</main>${modal&&typeof modal=='object'?modalH():''}`}
 const tabs={
